@@ -2,10 +2,9 @@ module publiccode-parser-wrapper
 
 go 1.26.0
 
-require github.com/publiccodeyml/libpubliccode/v5 v5.5.2
+require github.com/publiccodeyml/libpubliccode/v5 v5.6.0
 
 require (
-	github.com/alranel/go-vcsurl/v2 v2.1.1 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/github/go-spdx/v2 v2.8.0 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
