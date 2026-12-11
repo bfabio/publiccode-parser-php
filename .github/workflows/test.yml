@@ -20,6 +20,14 @@ jobs:
           - os: macos-latest
             platform: darwin-arm64
             php-version: "8.3"
+          # The lowest supported PHP cannot install the locked tools
+          - os: ubuntu-24.04
+            platform: linux-amd64
+            php-version: "8.1"
+            composer-command: update
+          - os: ubuntu-24.04
+            platform: linux-amd64
+            php-version: "8.4"
 
     name: Test on ${{ matrix.platform }} (PHP ${{ matrix.php-version }})
 
@@ -44,7 +52,7 @@ jobs:
         run: composer validate --strict
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction
+        run: composer ${{ matrix.composer-command || 'install' }} --prefer-dist --no-interaction
 
       - name: Run static analysis
         run: composer run phpstan
