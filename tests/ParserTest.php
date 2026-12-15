@@ -97,8 +97,8 @@ class ParserTest extends TestCase
 
         $this->assertSame(
             [
-                'publiccode.yml:23:5: warning: description.en.genericName: ' .
-                "This key is DEPRECATED and will be removed in the future. It's safe to drop it",
+                'publiccode.yml:21:5: warning: description.en.genericName: ' .
+                "This key is DEPRECATED and will be removed in v1. It's safe to drop it",
             ],
             $publicCode->getWarnings(),
         );
@@ -107,11 +107,11 @@ class ParserTest extends TestCase
         $this->assertCount(1, $validationWarnings);
         $this->assertInstanceOf(ValidationWarning::class, $validationWarnings[0]);
         $this->assertSame('warning', $validationWarnings[0]->getType());
-        $this->assertSame(23, $validationWarnings[0]->getLine());
+        $this->assertSame(21, $validationWarnings[0]->getLine());
         $this->assertSame(5, $validationWarnings[0]->getColumn());
         $this->assertSame('description.en.genericName', $validationWarnings[0]->getKey());
         $this->assertSame(
-            "This key is DEPRECATED and will be removed in the future. It's safe to drop it",
+            "This key is DEPRECATED and will be removed in v1. It's safe to drop it",
             $validationWarnings[0]->getDescription(),
         );
     }
@@ -129,7 +129,7 @@ class ParserTest extends TestCase
             $this->fail('Expected ValidationException was not thrown');
         } catch (ValidationException $exception) {
             $this->assertSame(
-                ['publiccode.yml:4:1: error: applicationSuite: wrong type for this field'],
+                ['publiccode.yml:4:1: error: applicationSuite: must be a string'],
                 $exception->getErrors(),
             );
 
@@ -139,7 +139,7 @@ class ParserTest extends TestCase
             $this->assertSame(4, $validationErrors[0]->getLine());
             $this->assertSame(1, $validationErrors[0]->getColumn());
             $this->assertSame('applicationSuite', $validationErrors[0]->getKey());
-            $this->assertSame('wrong type for this field', $validationErrors[0]->getDescription());
+            $this->assertSame('must be a string', $validationErrors[0]->getDescription());
             $this->assertSame($exception->getErrors()[0], (string) $validationErrors[0]);
         }
     }

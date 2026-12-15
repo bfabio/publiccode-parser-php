@@ -1,5 +1,3 @@
-github.com/alranel/go-vcsurl/v2 v2.1.1 h1:wmRuxh1VA8pDN6psgup03H0EQ2ezFXwuFLIpBGggv3I=
-github.com/alranel/go-vcsurl/v2 v2.1.1/go.mod h1:P90onUhV9Qo/Icgfk58qbhg9mF3WcheC0I6wy/SUI3M=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/gabriel-vasile/mimetype v1.4.16 h1:5izNFuvA37st1dDRAcA7TtmngBmRgiIPDmTtiEvjx1E=
@@ -20,8 +18,8 @@ github.com/leodido/go-urn v1.5.0 h1:pLqT2kq1zpHW/1D18QMjMpdtX7cekxqtJJjg5ANyWw0=
 github.com/leodido/go-urn v1.5.0/go.mod h1:9BORnCDhdPBJNDEX+w1bJisa8yOKYi116VeO96s4ifE=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
-github.com/publiccodeyml/libpubliccode/v5 v5.5.2 h1:4FRU8TxfKIDiEvysCMSjfWhIbagEJdhfe+pzD1woGqI=
-github.com/publiccodeyml/libpubliccode/v5 v5.5.2/go.mod h1:Ss/rJ3NIJ44uEn/C3naDWa/hw1xRGQyKksX6lmUzuiQ=
+github.com/publiccodeyml/libpubliccode/v5 v5.6.0 h1:ONgrVqkTGSo22Hhd8iSQe8mV1oPIHoqIil/IzHCEqVM=
+github.com/publiccodeyml/libpubliccode/v5 v5.6.0/go.mod h1:/QxLIB0DEd6d937nw83e976ubKyT3d5SUJ1W+xR3k0E=
 github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
 github.com/rivo/uniseg v0.4.7/go.mod h1:FN3SvrM+Zdj16jyLfmOkMNblXMcoc8DfTHruCPUcx88=
 github.com/stretchr/testify v1.8.4 h1:CcVxjf3Q8PM0mHUKJCdn+eZZtm5yQwehR5yeSVQQcUk=
