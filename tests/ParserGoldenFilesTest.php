@@ -205,7 +205,8 @@ final class ParserGoldenFilesTest extends TestCase
         $goldenMessages = array_map(
             fn (array $g) =>
             sprintf(
-                'publiccode.yml:%d:%d: %s: %s%s',
+                '%s:%d:%d: %s: %s%s',
+                $g['file'],
                 $g['line'],
                 $g['column'],
                 $g['type'],
@@ -234,12 +235,13 @@ final class ParserGoldenFilesTest extends TestCase
 
     /**
      * @param list<array<string, mixed>> $golden
-     * @return list<array{string, int, int, string, string}>
+     * @return list<array{string, string, int, int, string, string}>
      */
     private function normalizeGoldenResults(array $golden): array
     {
         $issues = array_map(
             fn (array $issue) => [
+                (string) $issue['file'],
                 (string) $issue['type'],
                 (int) $issue['line'],
                 (int) $issue['column'],
@@ -255,12 +257,13 @@ final class ParserGoldenFilesTest extends TestCase
 
     /**
      * @param list<ValidationError|ValidationWarning> $issues
-     * @return list<array{string, int, int, string, string}>
+     * @return list<array{string, string, int, int, string, string}>
      */
     private function normalizeValidationResults(array $issues): array
     {
         $normalized = array_map(
             fn (ValidationError | ValidationWarning $issue) => [
+                $issue->getFile(),
                 $issue->getType(),
                 $issue->getLine(),
                 $issue->getColumn(),

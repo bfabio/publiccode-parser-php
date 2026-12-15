@@ -91,13 +91,12 @@ class ParserTest extends TestCase
         $config->setDisableNetwork(true);
         $parser = new Parser($config);
 
-        $publicCode = $parser->parseFile(
-            __DIR__ . '/fixtures/testdata/v0/valid_with_warnings/unicode_grapheme_clusters.yml',
-        );
+        $path = __DIR__ . '/fixtures/testdata/v0/valid_with_warnings/unicode_grapheme_clusters.yml';
+        $publicCode = $parser->parseFile($path);
 
         $this->assertSame(
             [
-                'publiccode.yml:21:5: warning: description.en.genericName: ' .
+                $path . ':21:5: warning: description.en.genericName: ' .
                 "This key is DEPRECATED and will be removed in v1. It's safe to drop it",
             ],
             $publicCode->getWarnings(),
@@ -107,6 +106,7 @@ class ParserTest extends TestCase
         $this->assertCount(1, $validationWarnings);
         $this->assertInstanceOf(ValidationWarning::class, $validationWarnings[0]);
         $this->assertSame('warning', $validationWarnings[0]->getType());
+        $this->assertSame($path, $validationWarnings[0]->getFile());
         $this->assertSame(21, $validationWarnings[0]->getLine());
         $this->assertSame(5, $validationWarnings[0]->getColumn());
         $this->assertSame('description.en.genericName', $validationWarnings[0]->getKey());
@@ -116,26 +116,48 @@ class ParserTest extends TestCase
         );
     }
 
-    public function testStructuredValidationErrorsPreserveLegacyErrors(): void
+    public function testParsedContentIsNamedPubliccodeYml(): void
     {
         $config = new ParserConfig();
         $config->setDisableNetwork(true);
         $parser = new Parser($config);
 
+        $content = file_get_contents(__DIR__ . '/fixtures/testdata/v0/invalid/applicationSuite_wrong_type.yml');
+        $this->assertIsString($content);
+
         try {
-            $parser->parseFile(
-                __DIR__ . '/fixtures/testdata/v0/invalid/applicationSuite_wrong_type.yml',
-            );
+            $parser->parse($content);
             $this->fail('Expected ValidationException was not thrown');
         } catch (ValidationException $exception) {
             $this->assertSame(
                 ['publiccode.yml:4:1: error: applicationSuite: must be a string'],
                 $exception->getErrors(),
             );
+            $this->assertSame('publiccode.yml', $exception->getValidationErrors()[0]->getFile());
+        }
+    }
+
+    public function testStructuredValidationErrorsPreserveLegacyErrors(): void
+    {
+        $config = new ParserConfig();
+        $config->setDisableNetwork(true);
+        $parser = new Parser($config);
+
+        $path = __DIR__ . '/fixtures/testdata/v0/invalid/applicationSuite_wrong_type.yml';
+
+        try {
+            $parser->parseFile($path);
+            $this->fail('Expected ValidationException was not thrown');
+        } catch (ValidationException $exception) {
+            $this->assertSame(
+                [$path . ':4:1: error: applicationSuite: must be a string'],
+                $exception->getErrors(),
+            );
 
             $validationErrors = $exception->getValidationErrors();
             $this->assertCount(1, $validationErrors);
             $this->assertSame('error', $validationErrors[0]->getType());
+            $this->assertSame($path, $validationErrors[0]->getFile());
             $this->assertSame(4, $validationErrors[0]->getLine());
             $this->assertSame(1, $validationErrors[0]->getColumn());
             $this->assertSame('applicationSuite', $validationErrors[0]->getKey());

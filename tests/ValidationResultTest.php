@@ -38,10 +38,11 @@ final class ValidationResultTest extends TestCase
 
     public function testLegacyWarningCanBeConvertedToStructuredWarning(): void
     {
-        $message = 'publiccode.yml:12:5: warning: description.en.genericName: Deprecated field';
+        $message = 'apps/one/publiccode.yml:12:5: warning: description.en.genericName: Deprecated field';
         $warning = ValidationWarning::fromString($message);
 
         $this->assertSame('warning', $warning->getType());
+        $this->assertSame('apps/one/publiccode.yml', $warning->getFile());
         $this->assertSame(12, $warning->getLine());
         $this->assertSame(5, $warning->getColumn());
         $this->assertSame('description.en.genericName', $warning->getKey());

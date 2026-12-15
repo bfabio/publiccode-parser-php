@@ -10,18 +10,34 @@ class ValidationError
     private int $column;
     private string $key;
     private string $description;
+    private string $file;
 
-    public function __construct(int $line, int $column, string $key, string $description)
-    {
+    public function __construct(
+        int $line,
+        int $column,
+        string $key,
+        string $description,
+        string $file = 'publiccode.yml',
+    ) {
         $this->line = $line;
         $this->column = $column;
         $this->key = $key;
         $this->description = $description;
+        $this->file = $file;
     }
 
     public function getType(): string
     {
         return 'error';
+    }
+
+    /**
+     * Name of the file the message is about: the path given to parseFile(),
+     * or publiccode.yml for content passed to parse().
+     */
+    public function getFile(): string
+    {
+        return $this->file;
     }
 
     public function getLine(): int
@@ -49,7 +65,8 @@ class ValidationError
         $key = $this->key !== '' ? $this->key . ': ' : '';
 
         return sprintf(
-            'publiccode.yml:%d:%d: error: %s%s',
+            '%s:%d:%d: error: %s%s',
+            $this->file,
             $this->line,
             $this->column,
             $key,
@@ -60,11 +77,14 @@ class ValidationError
     /** @param array<string, mixed> $data */
     public static function fromArray(array $data): self
     {
+        $file = (string) ($data['file'] ?? '');
+
         return new self(
             (int) ($data['line'] ?? 0),
             (int) ($data['column'] ?? 0),
             (string) ($data['key'] ?? ''),
             (string) ($data['description'] ?? ''),
+            $file !== '' ? $file : 'publiccode.yml',
         );
     }
 
@@ -72,15 +92,16 @@ class ValidationError
     {
         $matches = [];
         if (preg_match(
-            '/^publiccode\.yml:(\d+):(\d+): error: (?:(.*?): )?(.*)$/s',
+            '/^(.+?):(\d+):(\d+): error: (?:(.*?): )?(.*)$/s',
             $message,
             $matches,
         ) === 1) {
             return new self(
-                (int) $matches[1],
                 (int) $matches[2],
-                $matches[3],
+                (int) $matches[3],
                 $matches[4],
+                $matches[5],
+                $matches[1],
             );
         }
 
