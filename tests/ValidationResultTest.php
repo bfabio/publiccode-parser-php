@@ -49,4 +49,31 @@ final class ValidationResultTest extends TestCase
         $this->assertSame('Deprecated field', $warning->getDescription());
         $this->assertSame($message, (string) $warning);
     }
+
+    public function testNetworkTimeoutIsTemporary(): void
+    {
+        $error = ValidationError::fromArray([
+            'key' => 'logo',
+            'description' => "'https://example.com/logo.svg' not reachable",
+            'line' => 3,
+            'column' => 1,
+            'cause' => 'timeout',
+        ]);
+
+        $this->assertSame(ValidationError::CAUSE_TIMEOUT, $error->getCause());
+        $this->assertTrue($error->isTemporary());
+    }
+
+    public function testInvalidValueIsNotTemporary(): void
+    {
+        $error = ValidationError::fromArray([
+            'key' => 'applicationSuite',
+            'description' => 'wrong type for this field',
+            'line' => 4,
+            'column' => 1,
+        ]);
+
+        $this->assertNull($error->getCause());
+        $this->assertFalse($error->isTemporary());
+    }
 }

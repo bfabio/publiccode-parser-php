@@ -6,11 +6,15 @@ namespace Bfabio\PublicCodeParser;
 
 class ValidationError
 {
+    public const CAUSE_TIMEOUT = 'timeout';
+    public const CAUSE_RATE_LIMITED = 'rate_limited';
+
     private int $line;
     private int $column;
     private string $key;
     private string $description;
     private string $file;
+    private ?string $cause;
 
     public function __construct(
         int $line,
@@ -18,12 +22,14 @@ class ValidationError
         string $key,
         string $description,
         string $file = 'publiccode.yml',
+        ?string $cause = null,
     ) {
         $this->line = $line;
         $this->column = $column;
         $this->key = $key;
         $this->description = $description;
         $this->file = $file;
+        $this->cause = $cause;
     }
 
     public function getType(): string
@@ -38,6 +44,24 @@ class ValidationError
     public function getFile(): string
     {
         return $this->file;
+    }
+
+    /**
+     * Why the network check behind the error failed when the reason says
+     * nothing about the file: CAUSE_TIMEOUT, CAUSE_RATE_LIMITED or null.
+     */
+    public function getCause(): ?string
+    {
+        return $this->cause;
+    }
+
+    /**
+     * Whether the error comes from a network check that timed out or was
+     * rate limited, so the same file may pass when parsed again later.
+     */
+    public function isTemporary(): bool
+    {
+        return $this->cause !== null;
     }
 
     public function getLine(): int
@@ -78,6 +102,7 @@ class ValidationError
     public static function fromArray(array $data): self
     {
         $file = (string) ($data['file'] ?? '');
+        $cause = isset($data['cause']) ? (string) $data['cause'] : null;
 
         return new self(
             (int) ($data['line'] ?? 0),
@@ -85,6 +110,7 @@ class ValidationError
             (string) ($data['key'] ?? ''),
             (string) ($data['description'] ?? ''),
             $file !== '' ? $file : 'publiccode.yml',
+            $cause,
         );
     }
 
