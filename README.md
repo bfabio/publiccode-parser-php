@@ -76,6 +76,11 @@ try {
     // getErrors() remains available for backwards compatibility.
     foreach ($e->getValidationErrors() as $error) {
         echo $error->getLine() . ': ' . $error->getDescription() . "\n";
+
+        // A logo or URL check timed out or was rate limited: try again later.
+        if ($error->isTemporary()) {
+            echo "Temporary failure: " . $error->getCause() . "\n";
+        }
     }
 } catch (ParserException $e) {
     echo "publiccode.yml file is NOT valid: " . $e->getMessage() . "\n";

@@ -187,7 +187,7 @@ func fillValidationResult(result *C.struct_ParseResult, validationRes publiccode
 
 		switch {
 		case errors.As(res, &validationError):
-			payload, _ := json.Marshal(validationError)
+			payload := validationErrorJSON(validationError)
 			errorsSlice[errIdx] = C.CString(string(payload))
 			errIdx += 1
 		case errors.As(res, &validationWarning):
@@ -199,6 +199,36 @@ func fillValidationResult(result *C.struct_ParseResult, validationRes publiccode
 
 	result.Errors = (**C.char)(cErrors)
 	result.Warnings = (**C.char)(cWarnings)
+}
+
+// validationErrorJSON adds a "cause" member to the error when its network
+// check failed for a temporary reason, so callers can try the file again
+// later instead of treating it as invalid.
+func validationErrorJSON(validationError publiccode.ValidationError) []byte {
+	payload, _ := json.Marshal(validationError)
+
+	var cause string
+	switch {
+	case errors.Is(validationError, publiccode.ErrTimeout):
+		cause = "timeout"
+	case errors.Is(validationError, publiccode.ErrRateLimited):
+		cause = "rate_limited"
+	default:
+		return payload
+	}
+
+	var fields map[string]any
+	if err := json.Unmarshal(payload, &fields); err != nil {
+		return payload
+	}
+	fields["cause"] = cause
+
+	withCause, err := json.Marshal(fields)
+	if err != nil {
+		return payload
+	}
+
+	return withCause
 }
 
 //export FreeResult
